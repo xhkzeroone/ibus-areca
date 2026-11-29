@@ -155,6 +155,7 @@ void ArecaEngine::handleSurroundingDeleteChecked(im::InputContext &inputContext,
     // Backspace cho tới khi verdict được đánh giá lại.
     backendVerdict_.known = true;
     backendVerdict_.reliable = false;
+    backendVerdict_.deleteFailed = true;
     noteRewriteBackendChoice(inputContext, nullptr);
   }
   if (debugEnabled()) {
@@ -216,6 +217,8 @@ std::string ArecaEngine::describeAutoBackend(const std::string &appName) {
       return "Tự động (Shift select)";
     case AppBackendMode::Backspace:
       return "Tự động (Backspace)";
+    case AppBackendMode::BackspaceUnmarked:
+      return "Tự động (Backspace không marker)";
     case AppBackendMode::Preedit:
     case AppBackendMode::Redirect:
       break;
@@ -286,9 +289,10 @@ ArecaEngine::selectRewriteBackend(im::InputContext &inputContext,
   }
 
   if (isTerminal) {
-    RewriteBackend *backend = resolvePreferredBackspaceBackend(true);
+    // Terminal không có gợi ý tự hoàn thành cần marker cắt.
+    RewriteBackend *backend = resolveUnmarkedBackspaceBackend(true);
     if (!program.empty()) {
-      lastAutoBackendByApp_[program] = AppBackendMode::Backspace;
+      lastAutoBackendByApp_[program] = AppBackendMode::BackspaceUnmarked;
     }
     if (debugEnabled()) {
       ARECA_INFO() << "areca: terminal selected backend=" << backend->name()
@@ -419,10 +423,20 @@ ArecaEngine::selectRewriteBackend(im::InputContext &inputContext,
             !backendVerdict_.deleteConfirmed};
   }
 
+  // Không dùng được surrounding thì lùi về Backspace không marker. Giữ marker
+  // cho Office, cho ô vừa không làm theo lệnh xoá surrounding, và cho trình
+  // duyệt không có surrounding vì không thấy được gợi ý tự hoàn thành.
+  const bool keepMarker = isOfficeProgram(program) ||
+                          backendVerdict_.deleteFailed ||
+                          (inputTypeDetector_.isBrowser(program) &&
+                           isInvalidSurrounding(surrounding));
   if (!program.empty()) {
-    lastAutoBackendByApp_[program] = AppBackendMode::Backspace;
+    lastAutoBackendByApp_[program] = keepMarker
+                                         ? AppBackendMode::Backspace
+                                         : AppBackendMode::BackspaceUnmarked;
   }
-  return {resolvePreferredBackspaceBackend(preferHardware)};
+  return {keepMarker ? resolvePreferredBackspaceBackend(preferHardware)
+                     : resolveUnmarkedBackspaceBackend(preferHardware)};
 }
 
 ReliabilityDecision
