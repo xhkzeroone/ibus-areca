@@ -5,6 +5,7 @@ pkgbase = ibus-areca-bin
 	url = https://github.com/xhkzeroone/ibus-areca
 	arch = x86_64
 	license = MIT
+	install = ibus-areca.install
 	depends = ibus
 	depends = glib2
 	depends = libxkbcommon

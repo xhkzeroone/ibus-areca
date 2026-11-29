@@ -86,9 +86,9 @@ curl -fsSL https://raw.githubusercontent.com/xhkzeroone/ibus-areca/main/install.
 
 Installer tải gói dựng sẵn từ release mới nhất cho Ubuntu, Linux Mint, Pop!_OS,
 Zorin OS, Arch Linux và các bản dựa trên Arch, Fedora, Nobara, Bazzite,
-openSUSE Tumbleweed; cấp quyền uinput nếu cần, thêm Areca vào danh sách bộ gõ
-của IBus (và nguồn nhập của GNOME) rồi khởi động lại IBus. Mọi thao tác cấp quyền
-và reboot đều hỏi xác nhận trước.
+openSUSE Tumbleweed; nạp lại udev rule để có quyền uinput ngay, thêm Areca vào
+danh sách bộ gõ của IBus (và nguồn nhập của GNOME) rồi khởi động lại IBus.
+Installer không thêm tài khoản vào nhóm nào và không reboot.
 
 Repo chưa có release hoặc bản phân phối chưa có gói dựng sẵn thì build từ mã
 nguồn:
@@ -100,7 +100,7 @@ cd ibus-areca
 ```
 
 Script tự cài thư viện cần thiết (Arch, Debian/Ubuntu, Fedora, openSUSE), build,
-chạy test, cài vào `/usr`, cấp quyền uinput và làm mới cache của IBus.
+chạy test, cài vào `/usr`, nạp lại udev rule và làm mới cache của IBus.
 
 Sau đó:
 
@@ -339,17 +339,14 @@ sudo modprobe uinput
 # Tự nạp mỗi lần khởi động
 echo uinput | sudo tee /etc/modules-load.d/areca-uinput.conf
 
-# Áp dụng udev rule Areca đã cài
+# Áp dụng udev rule Areca đã cài cho thiết bị đang có
 sudo udevadm control --reload-rules
-sudo udevadm trigger
+sudo udevadm trigger --action=change --subsystem-match=misc --sysname-match=uinput
 ```
 
-Nếu vẫn chưa có quyền ghi, thêm tài khoản vào nhóm `input` rồi đăng xuất và đăng
-nhập lại:
-
-```bash
-sudo usermod -aG input "$USER"
-```
+Rule `70-areca-uinput.rules` chỉ gắn `uaccess`: logind cấp ACL ghi `/dev/uinput`
+cho tài khoản đang đăng nhập tại máy. Areca không cần thêm tài khoản vào nhóm
+`input` (nhóm này đọc được mọi thiết bị đầu vào, kể cả bàn phím).
 
 Kiểm tra:
 
@@ -365,8 +362,9 @@ Cuối cùng khởi động lại IBus để Areca thử mở uinput lại:
 ibus restart
 ```
 
-Nhóm `input` cho quyền truy cập thiết bị đầu vào ở mức thấp. Không muốn cấp quyền
-này thì bỏ qua bước `usermod`, Areca sẽ tự dùng backend dự phòng.
+Nếu vẫn chưa có quyền ghi, kiểm tra phiên desktop đang active
+(`loginctl show-session "$XDG_SESSION_ID" -p Active`) và ACL bằng
+`getfacl /dev/uinput`. Không có uinput, Areca tự dùng backend dự phòng.
 
 ## Xử lý sự cố
 
@@ -440,7 +438,7 @@ ctest --test-dir build --output-on-failure
 
 sudo cmake --install build
 sudo udevadm control --reload-rules
-sudo udevadm trigger
+sudo udevadm trigger --action=change --subsystem-match=misc --sysname-match=uinput
 ibus write-cache
 ibus restart
 ```
@@ -453,13 +451,23 @@ Backend uinput chưa chạy thì xem mục
 
 ## Gỡ cài đặt
 
+Chạy được cho mọi cách cài (gói release, AUR, build từ mã nguồn):
+
 ```bash
-./scripts/uninstall.sh
+curl -fsSL https://raw.githubusercontent.com/xhkzeroone/ibus-areca/main/uninstall.sh | bash
 ```
 
-Script gỡ engine, ứng dụng cài đặt, biểu tượng, udev rule và cấu hình trong
-`~/.config/ibus-areca`. Thêm `--keep-data` để giữ cấu hình, `--user` nếu đã cài
-vào `~/.local`. IBus và các bộ gõ khác không bị động tới.
+Trong repo, chạy `./uninstall.sh`. Script gỡ gói `ibus-areca*`, engine, ứng dụng
+cài đặt, biểu tượng, udev rule (giữ lại rule dùng chung nếu còn fcitx5-areca) và
+cấu hình trong `~/.config/ibus-areca`. Thêm `--keep-data` để giữ cấu hình,
+`--user` nếu đã cài vào `~/.local`. IBus và các bộ gõ khác không bị động tới.
+
+Installer bản cũ thêm tài khoản vào nhóm `input`. Installer và uninstall mới đều
+hỏi có gỡ khỏi nhóm này không (mặc định giữ, vì công cụ khác có thể cần). Gỡ tay:
+
+```bash
+sudo gpasswd -d "$USER" input   # đăng xuất rồi đăng nhập lại để có hiệu lực
+```
 
 ## Đóng góp
 

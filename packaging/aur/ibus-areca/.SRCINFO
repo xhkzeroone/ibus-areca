@@ -5,6 +5,7 @@ pkgbase = ibus-areca
 	url = https://github.com/xhkzeroone/ibus-areca
 	arch = x86_64
 	license = MIT
+	install = ibus-areca.install
 	makedepends = cmake
 	makedepends = git
 	makedepends = go

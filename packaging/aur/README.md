@@ -32,7 +32,7 @@ gói Arch trong release của tag đó:
 git ls-remote --tags https://github.com/xhkzeroone/ibus-areca.git v0.1.0
 ```
 
-Với mỗi package, clone repository AUR rỗng, chép `PKGBUILD` và `.SRCINFO` rồi
+Với mỗi package, clone repository AUR rỗng, chép `PKGBUILD`, `.SRCINFO` và `ibus-areca.install` rồi
 build thử. Ví dụ với `ibus-areca-git`:
 
 ```bash
@@ -41,9 +41,10 @@ git -c init.defaultBranch=master clone \
 cd aur-ibus-areca-git
 cp /path/to/ibus-areca/packaging/aur/ibus-areca-git/PKGBUILD .
 cp /path/to/ibus-areca/packaging/aur/ibus-areca-git/.SRCINFO .
+cp /path/to/ibus-areca/packaging/aur/ibus-areca-git/ibus-areca.install .
 makepkg --syncdeps --cleanbuild --check
 namcap PKGBUILD ibus-areca-git-*.pkg.tar.zst
-git add PKGBUILD .SRCINFO
+git add PKGBUILD .SRCINFO ibus-areca.install
 git commit -m "Initial import"
 git push origin master
 ```
@@ -75,7 +76,7 @@ Sau khi tạo tag GitHub mới và workflow đóng gói chạy xong:
    ```bash
    makepkg --printsrcinfo > .SRCINFO
    makepkg --syncdeps --cleanbuild --check
-   git add PKGBUILD .SRCINFO
+   git add PKGBUILD .SRCINFO ibus-areca.install
    git commit -m "Update to X.Y.Z"
    git push
    ```

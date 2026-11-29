@@ -6,6 +6,7 @@ pkgdesc='Areca Vietnamese input method for IBus using the Bamboo engine'
 arch=('x86_64')
 url='https://github.com/xhkzeroone/ibus-areca'
 license=('MIT')
+install=ibus-areca.install
 depends=(
   'ibus'
   'glib2'
