@@ -60,7 +60,7 @@ SPELLCHECK = [
     "Khôi phục từ ngay trong lúc gõ",
 ]
 MACRO_BYPASS = ["Tắt", "Shift", "Ctrl", "Alt", "Super"]
-APP_MODES = ["Tự động", "Surrounding", "Shift select", "Backspace", "Preedit", "Redirect (EN)", "Backspace unmarked"]
+APP_MODES = ["Tự động", "Surrounding", "Shift select", "Backspace", "Preedit", "Redirect (EN)", "Backspace unmarked", "I Love Wayland"]
 
 MAIN_DEFAULTS = {
     "BambooInputMethod": "Telex 2",

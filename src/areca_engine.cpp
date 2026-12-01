@@ -56,6 +56,7 @@ ArecaEngine::ArecaEngine(EngineHost &host, EmojiAnnotationLoader emojiLoader)
                               [this]() { return debugEnabled(); }),
       nativeShiftSelectBackend_(host_.eventLoop(), nativeDevice_, adaptiveWait_,
                                 [this]() { return debugEnabled(); }),
+      forwardFullBackend_([this]() { return debugEnabled(); }),
       unmarkedForwardBackspaceBackend_(forwardBackspaceBackend_,
                                        "forward-backspace-unmarked"),
       unmarkedUinputBackspaceBackend_(uinputBackspaceBackend_,

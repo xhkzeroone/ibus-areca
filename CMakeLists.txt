@@ -64,6 +64,7 @@ add_library(areca-core STATIC
     src/browser_autocomplete.cpp
     src/emoji_dictionary.cpp
     src/forward_backspace_backend.cpp
+    src/forward_full_backend.cpp
     src/input_scheduler.cpp
     src/input_type_detector.cpp
     src/mouse_click_tracker.cpp

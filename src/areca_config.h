@@ -74,11 +74,15 @@ enum class AppBackendMode {
   Preedit = 4,
   Redirect = 5,
   // Backspace như trước khi có marker: xoá đúng N, không commit "·".
-  BackspaceUnmarked = 6
+  BackspaceUnmarked = 6,
+  // I Love Wayland: xoá và gõ lại chỉ bằng forwardKey, dành cho IDE JetBrains
+  // trên Wayland.
+  ForwardFull = 7
 };
 ARECA_CONFIG_ENUM_NAME(AppBackendMode, N_("Tự động"), N_("Surrounding"),
                        N_("Shift select"), N_("Backspace"), N_("Preedit"),
-                       N_("Redirect (EN)"), N_("Backspace unmarked"));
+                       N_("Redirect (EN)"), N_("Backspace unmarked"),
+                       N_("I Love Wayland"));
 
 inline PresentationMode
 presentationModeForAppSetting(AppBackendMode mode, PresentationMode fallback) {
@@ -91,6 +95,7 @@ presentationModeForAppSetting(AppBackendMode mode, PresentationMode fallback) {
   case AppBackendMode::ShiftSelect:
   case AppBackendMode::Backspace:
   case AppBackendMode::BackspaceUnmarked:
+  case AppBackendMode::ForwardFull:
     return PresentationMode::Rewrite;
   case AppBackendMode::Auto:
     return fallback;
