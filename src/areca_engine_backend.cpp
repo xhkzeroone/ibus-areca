@@ -402,12 +402,6 @@ ArecaEngine::selectRewriteBackend(im::InputContext &inputContext,
         }
         return {bsBackend};
       }
-      case AppBackendMode::ForwardFull:
-        if (debugEnabled()) {
-          ARECA_INFO() << "areca: app-override selected forward-full"
-                       << " program=" << program;
-        }
-        return {&forwardFullBackend_};
       case AppBackendMode::Preedit:
       case AppBackendMode::Redirect:
         // Mode routing happens before key handling, so these entries must not
