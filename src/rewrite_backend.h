@@ -29,8 +29,6 @@ enum class MarkerDelivery {
   // Xoá bằng phím đi qua kênh khác commit; phải chờ marker tới ứng dụng rồi
   // mới phát phím, nếu không Backspace có thể tới trước marker.
   Keys,
-  // Backend tự gõ marker trên kênh của nó.
-  Typed,
 };
 
 using RewriteDone =

@@ -68,8 +68,8 @@ void ArecaEngine::showBackendSelectionMenu(im::InputContext &inputContext) {
 
   auto candList = std::make_unique<im::CommonCandidateList>();
   candList->setLayoutHint(im::CandidateLayoutHint::Vertical);
-  candList->setLabels({"1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "A. ", "E. "});
-  candList->setPageSize(8);
+  candList->setLabels({"1. ", "2. ", "3. ", "4. ", "5. ", "A. ", "E. "});
+  candList->setPageSize(7);
 
   const bool isTerminal = inputTypeDetector_.isTerminal(appName);
   const bool canForward =
@@ -94,13 +94,12 @@ void ArecaEngine::showBackendSelectionMenu(im::InputContext &inputContext) {
     AppBackendMode mode;
     std::string title;
   };
-  const std::array<BackendOption, 8> options = {{
+  const std::array<BackendOption, 7> options = {{
       {AppBackendMode::Auto, autoTitle},
       {AppBackendMode::SurroundingText, surroundingTitle},
       {AppBackendMode::ShiftSelect, shiftTitle},
       {AppBackendMode::Backspace, backspaceTitle},
       {AppBackendMode::BackspaceUnmarked, backspaceUnmarkedTitle},
-      {AppBackendMode::ForwardFull, "I Love Wayland"},
       {AppBackendMode::Preedit, "Preedit"},
       {AppBackendMode::Redirect, "Redirect (EN)"},
   }};
@@ -193,9 +192,6 @@ void ArecaEngine::selectBackendForApp(im::InputContext &inputContext,
     modeDesc =
         "Backspace unmarked (" + describeBackspaceBackend(preferHardware) + ")";
     break;
-  case AppBackendMode::ForwardFull:
-    modeDesc = "I Love Wayland";
-    break;
   case AppBackendMode::Preedit:
     modeDesc = "Preedit";
     break;
@@ -239,7 +235,7 @@ bool ArecaEngine::handleBackendSelectionKey(im::InputContext &inputContext,
     return true;
   }
 
-  if (sym >= im::Key_1 && sym <= im::Key_6) {
+  if (sym >= im::Key_1 && sym <= im::Key_5) {
     const int idx = sym - im::Key_1;
     if (idx < commonList->size()) {
       commonList->candidate(idx).select(&inputContext);
@@ -248,12 +244,12 @@ bool ArecaEngine::handleBackendSelectionKey(im::InputContext &inputContext,
   }
 
   if (sym == im::Key_a || sym == im::Key_A) {
-    commonList->candidate(6).select(&inputContext);
+    commonList->candidate(5).select(&inputContext);
     return true;
   }
 
   if (sym == im::Key_e || sym == im::Key_E) {
-    commonList->candidate(7).select(&inputContext);
+    commonList->candidate(6).select(&inputContext);
     return true;
   }
 

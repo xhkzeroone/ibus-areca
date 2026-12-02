@@ -305,12 +305,6 @@ void InputScheduler::applyResult(im::InputContext &inputContext,
 void InputScheduler::commitMarkerThenApply(im::InputContext &inputContext,
                                            RewriteBackend &backend,
                                            RewritePlan plan) {
-  if (backend.markerDelivery() == MarkerDelivery::Typed) {
-    plan.typeMarker = true;
-    startRewrite(inputContext, backend, plan);
-    return;
-  }
-
   // Marker không báo commit observer: xét cả lượt, chữ trong ô vẫn là xoá
   // deleteCount ký tự rồi chèn chữ mới.
   const std::string marker(kRewriteMarker);
