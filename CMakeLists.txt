@@ -7,6 +7,17 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
 include(CTest)
+
+# compile_commands.json cho clang-tidy và editor; đặt trước mọi target.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Tắt mặc định để build thường không chậm đi. Bật thì clang-tidy chạy kèm
+# mỗi file C++ khi compile, theo .clang-tidy ở gốc repo.
+option(ARECA_CLANG_TIDY "Run clang-tidy on C++ sources while building" OFF)
+if(ARECA_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXECUTABLE NAMES clang-tidy REQUIRED)
+    set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_EXECUTABLE}")
+endif()
 find_package(PkgConfig REQUIRED)
 find_program(GO_EXECUTABLE go REQUIRED)
 pkg_check_modules(GLIB REQUIRED IMPORTED_TARGET glib-2.0)
@@ -197,3 +208,15 @@ install(CODE [[
   endif()
 ]])
 
+# Chạy clang-tidy một lượt trên toàn bộ src/, tests/, tools/:
+#   cmake --build build --target clang-tidy
+find_program(RUN_CLANG_TIDY_EXECUTABLE NAMES run-clang-tidy run-clang-tidy.py)
+if(RUN_CLANG_TIDY_EXECUTABLE)
+    add_custom_target(clang-tidy
+        COMMAND "${RUN_CLANG_TIDY_EXECUTABLE}" -quiet
+                -p "${CMAKE_CURRENT_BINARY_DIR}"
+                "/(src|tests|tools)/.*\\.cpp$"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        USES_TERMINAL
+        VERBATIM)
+endif()
