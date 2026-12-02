@@ -14,6 +14,7 @@
 #include "engine_host.h"
 #include "event_loop_post.h"
 #include "forward_backspace_backend.h"
+#include "forward_full_backend.h"
 #include "input_scheduler.h"
 #include "input_type_detector.h"
 #include "native_backspace_backend.h"
@@ -192,6 +193,7 @@ private:
   NativeDevice nativeDevice_;
   NativeBackspaceBackend nativeBackspaceBackend_;
   NativeShiftSelectBackend nativeShiftSelectBackend_;
+  ForwardFullBackend forwardFullBackend_;
   // Cùng backend Backspace nhưng không marker, cho mục "Backspace unmarked".
   // Bọc đúng instance gốc để Backspace uinput quay lại vẫn khớp transaction.
   UnmarkedRewriteBackend unmarkedForwardBackspaceBackend_;

@@ -50,6 +50,9 @@ struct RewritePlan : RewriteTiming {
   uint64_t transactionId = 0;
   uint32_t backspaceCount = 0;
   std::string commitText;
+  // Backend phải tự gõ marker trước khi xoá vì scheduler không commit được
+  // marker trên cùng kênh với nó.
+  bool typeMarker = false;
   // Từ Bamboo đang giữ trước lượt này, tức phần ứng dụng phải đang có ngay
   // trước con trỏ nếu đã xử lý xong các lượt trước.
   std::string expectedTextBeforeCursor;
