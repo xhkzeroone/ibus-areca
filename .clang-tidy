@@ -98,6 +98,10 @@ CheckOptions:
     value: camelBack
   - key: readability-identifier-naming.ParameterCase
     value: camelBack
+  # Copy constructor sinh từ ARECA_CONFIGURATION gọi rõ constructor của lớp
+  # cha vì GCC -Wextra cảnh báo khi thiếu.
+  - key: readability-redundant-member-init.IgnoreBaseInCopyConstructors
+    value: true
   # Hàm schedule/dispatch nhận std::function theo giá trị, nơi gọi move vào.
   - key: performance-unnecessary-value-param.AllowedTypes
     value: 'std::function'

@@ -1,6 +1,8 @@
 #include "input_context.h"
 
+#include <algorithm>
 #include <random>
+#include <utility>
 
 #include "utf8.h"
 
@@ -62,12 +64,8 @@ void SurroundingText::deleteText(int offset, unsigned int size) {
   const auto length = static_cast<int64_t>(utf8::detail::length(text_));
   int64_t start = static_cast<int64_t>(cursor_) + offset;
   int64_t end = start + size;
-  if (start < 0) {
-    start = 0;
-  }
-  if (end > length) {
-    end = length;
-  }
+  start = std::max<int64_t>(start, 0);
+  end = std::min(end, length);
   if (start >= end) {
     return;
   }
@@ -76,7 +74,7 @@ void SurroundingText::deleteText(int offset, unsigned int size) {
   const auto endByte =
       utf8::detail::byteLength(text_, static_cast<std::size_t>(end));
   text_.erase(startByte, endByte - startByte);
-  if (static_cast<int64_t>(cursor_) > start) {
+  if (std::cmp_greater(cursor_, start)) {
     cursor_ = static_cast<unsigned int>(start);
   }
   anchor_ = cursor_;

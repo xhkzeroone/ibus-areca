@@ -47,7 +47,8 @@ public:
 void run(bool deliverAck, uint32_t count) {
   areca::im::EventLoop loop;
   areca::im::InputContextManager manager;
-  Context context(manager), other(manager);
+  Context context(manager);
+  Context other(manager);
   FakeDevice device;
   areca::UinputShiftSelectBackend backend(loop, device, [] { return false; });
   std::unique_ptr<areca::im::EventSourceTime> ackTimer;
@@ -89,12 +90,13 @@ void run(bool deliverAck, uint32_t count) {
   plan.afterUinputShiftSelectWaitMs = 10;
   plan.commitText = "x";
   int done = 0;
-  assert(backend.apply(context, plan,
-                       [&](uint64_t, areca::RewriteOutcome outcome) {
-                         assert(outcome == areca::RewriteOutcome::Succeeded);
-                         ++done;
-                         loop.exit();
-                       }) == areca::ApplyStatus::Pending);
+  const areca::ApplyStatus status = backend.apply(
+      context, plan, [&](uint64_t, areca::RewriteOutcome outcome) {
+        assert(outcome == areca::RewriteOutcome::Succeeded);
+        ++done;
+        loop.exit();
+      });
+  assert(status == areca::ApplyStatus::Pending);
   // Shift release trước khi phát Shift up không được coi là ACK.
   assert(forward(areca::im::Key_Shift_L, true, context));
   assert(context.commits.empty());
@@ -117,14 +119,16 @@ void run(bool deliverAck, uint32_t count) {
   assert(device.keys.back().code == KEY_LEFTSHIFT &&
          device.keys.back().value == 0);
   assert(device.keys[1].time >=
-         device.keys.front().time + plan.uinputShiftSelectDelayMs * 1000);
+         device.keys.front().time +
+             static_cast<uint64_t>(plan.uinputShiftSelectDelayMs) * 1000);
   for (size_t i = 1; i + 1 < device.keys.size(); ++i) {
     assert(device.keys[i].code == KEY_LEFT);
     assert(device.keys[i].value == (i % 2 ? 1 : 0));
   }
   const auto upTime = device.keys.back().time;
-  assert(upTime >= device.keys[device.keys.size() - 2].time +
-                       plan.uinputShiftSelectDelayMs * 1000);
+  assert(upTime >=
+         device.keys[device.keys.size() - 2].time +
+             static_cast<uint64_t>(plan.uinputShiftSelectDelayMs) * 1000);
   if (deliverAck) {
     assert(context.commitTime >= ackTime + 10000);
   } else {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -55,8 +56,8 @@ private:
 class Text {
 public:
   Text() = default;
-  explicit Text(std::string text) { append(std::move(text)); }
-  void append(std::string text) { text_ += std::move(text); }
+  explicit Text(std::string text) : text_(std::move(text)) {}
+  void append(const std::string &text) { text_ += text; }
   void setCursor(int cursor) { cursor_ = cursor; }
   int cursor() const { return cursor_; }
   size_t textLength() const;
@@ -92,9 +93,7 @@ class CommonCandidateList {
 public:
   void append(std::unique_ptr<CandidateWord> word) {
     words_.push_back(std::move(word));
-    if (cursorIndex_ < 0) {
-      cursorIndex_ = 0;
-    }
+    cursorIndex_ = std::max(cursorIndex_, 0);
   }
   int size() const { return static_cast<int>(words_.size()); }
   const CandidateWord &candidate(int index) const { return *words_.at(index); }
@@ -243,9 +242,7 @@ public:
     updateUserInterfaceImpl(component, immediate);
   }
 
-  TrackableObjectReference<InputContext> watch() {
-    return TrackableObjectReference<InputContext>(alive_, this);
-  }
+  TrackableObjectReference<InputContext> watch() { return {alive_, this}; }
 
   template <typename T> T *propertyFor(FactoryFor<T> *factory) {
     return static_cast<T *>(propertyForBase(factory));

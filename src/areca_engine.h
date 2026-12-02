@@ -68,9 +68,9 @@ public:
   bool trayIconEnabled() const { return config_.showTrayIcon.value(); }
   bool debugLoggingEnabled() const { return config_.debug.value(); }
   std::string subModeLabel(im::InputContext &inputContext);
-  void activate(im::InputContext &inputContext);
-  void deactivate(im::InputContext &inputContext);
-  void reset(im::InputContext &inputContext);
+  void activate(im::InputContext &activated);
+  void deactivate(im::InputContext &deactivated);
+  void reset(im::InputContext &resetContext);
   // Client vừa gửi surrounding text mới.
   void surroundingTextUpdated(im::InputContext &inputContext);
   // Người dùng vừa chuyển sang bộ gõ Areca.
@@ -122,10 +122,9 @@ private:
   void noteRewriteBackendChoice(im::InputContext &inputContext,
                                 const RewriteBackend *backend);
   bool backspaceRecoveryEnabled() const;
-  bool
-  eraseFinalizedPreeditWord(im::InputContext &inputContext,
-                            uint32_t backspaceCount,
-                            PreeditModeHandler::FinalizedWordEraseDone onDone);
+  bool eraseFinalizedPreeditWord(
+      im::InputContext &inputContext, uint32_t backspaceCount,
+      const PreeditModeHandler::FinalizedWordEraseDone &onDone);
   void notifyUinputUnavailable();
   void scheduleDeviceWarmup();
   void applyConfig();

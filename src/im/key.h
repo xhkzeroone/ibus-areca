@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -46,12 +47,8 @@ public:
   bool check(KeySym sym, KeyStates states = {}) const;
   bool check(const Key &key) const;
   template <typename Container> bool checkKeyList(const Container &c) const {
-    for (const auto &key : c) {
-      if (check(key)) {
-        return true;
-      }
-    }
-    return false;
+    return std::ranges::any_of(c,
+                               [this](const auto &key) { return check(key); });
   }
 
   bool isModifier() const;

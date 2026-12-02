@@ -82,7 +82,7 @@ GSource *EventSourceTime::createSource() {
   const uint64_t current = now(clock_);
   const uint64_t delayUsec = time_ > current ? time_ - current : 0;
   // GLib tính theo ms; làm tròn lên để không chạy sớm hơn hạn.
-  const guint delayMs = static_cast<guint>((delayUsec + 999) / 1000);
+  const auto delayMs = static_cast<guint>((delayUsec + 999) / 1000);
   GSource *source = g_timeout_source_new(delayMs);
   g_source_set_priority(source, G_PRIORITY_DEFAULT);
   g_source_set_callback(source, &EventSourceTime::fire, this, nullptr);

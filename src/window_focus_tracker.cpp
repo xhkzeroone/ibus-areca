@@ -50,7 +50,7 @@ void WindowFocusTracker::connectionEstablished() {
 
 void WindowFocusTracker::connectionLost() {
   {
-    std::lock_guard<std::mutex> lock(focusProgramMutex_);
+    std::scoped_lock lock(focusProgramMutex_);
     x11Program_.clear();
   }
   if (valid_.exchange(false, std::memory_order_relaxed)) {
@@ -75,7 +75,7 @@ void WindowFocusTracker::clearFocus() {
   focusPath_.clear();
   focusInTerminal_.store(false);
   {
-    std::lock_guard<std::mutex> lock(focusProgramMutex_);
+    std::scoped_lock lock(focusProgramMutex_);
     focusProgram_.clear();
   }
 }
@@ -88,7 +88,7 @@ void WindowFocusTracker::pollX11Focus() {
   }
   x11Arbiter_.noteX11Program(program, now);
   std::string chosen = x11Arbiter_.program(now);
-  std::lock_guard<std::mutex> lock(focusProgramMutex_);
+  std::scoped_lock lock(focusProgramMutex_);
   if (chosen == x11Program_) {
     return;
   }
@@ -247,7 +247,7 @@ bool WindowFocusTracker::processStateChanged(DBusMessage *message,
   }
 
   const char *stateName = nullptr;
-  dbus_message_iter_get_basic(&iter, &stateName);
+  dbus_message_iter_get_basic(&iter, static_cast<void *>(&stateName));
   if (!stateName || strcmp(stateName, "focused") != 0)
     return false;
   if (!dbus_message_iter_next(&iter) ||
@@ -308,7 +308,7 @@ void WindowFocusTracker::processFocusEvent(DBusConnection *bus,
     return;
   }
   {
-    std::lock_guard<std::mutex> lock(focusProgramMutex_);
+    std::scoped_lock lock(focusProgramMutex_);
     focusProgram_ = program;
   }
 
@@ -320,7 +320,7 @@ void WindowFocusTracker::processFocusEvent(DBusConnection *bus,
   }
   focusInTerminal_.store(info.terminal, std::memory_order_relaxed);
   {
-    std::lock_guard<std::mutex> lock(focusProgramMutex_);
+    std::scoped_lock lock(focusProgramMutex_);
     focusProgram_ = info.program;
   }
 }

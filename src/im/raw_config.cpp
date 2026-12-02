@@ -85,11 +85,16 @@ void writeSection(std::string &out, const RawConfig &node,
     out += name + "=" + quote(child->value()) + "\n";
   }
   if (hasLeaf) {
-    out += "\n";
+    out += '\n';
   }
   for (const auto &[name, child] : node.subItems()) {
     if (child->hasSubItems()) {
-      writeSection(out, *child, path.empty() ? name : path + "/" + name);
+      std::string childPath = path;
+      if (!childPath.empty()) {
+        childPath += '/';
+      }
+      childPath += name;
+      writeSection(out, *child, childPath);
     }
   }
 }

@@ -48,8 +48,8 @@ private:
   bool seen_ = false;
   std::string x11Program_;
   std::string published_;
-  Clock::time_point changedAt_{};
-  Clock::time_point atspiAt_{};
+  Clock::time_point changedAt_;
+  Clock::time_point atspiAt_;
 };
 
 } // namespace areca

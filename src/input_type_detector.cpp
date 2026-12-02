@@ -17,9 +17,9 @@ bool isSdlProgram(std::string program) {
   if (slash != std::string::npos) {
     program.erase(0, slash + 1);
   }
-  std::transform(
-      program.begin(), program.end(), program.begin(),
-      [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+  std::ranges::transform(program, program.begin(), [](unsigned char ch) {
+    return static_cast<char>(std::tolower(ch));
+  });
   constexpr std::string_view desktopSuffix = ".desktop";
   if (program.ends_with(desktopSuffix)) {
     program.resize(program.size() - desktopSuffix.size());
@@ -54,10 +54,7 @@ bool InputTypeDetector::isTerminal(const std::string &program) const {
     return true;
   }
   if (tracker_ && tracker_->isValid() && tracker_->isTerminalFocused()) {
-    if (!program.empty() && isBrowserLikeProgram(program)) {
-      return false;
-    }
-    return true;
+    return program.empty() || !isBrowserLikeProgram(program);
   }
   return false;
 }

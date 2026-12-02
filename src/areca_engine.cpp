@@ -132,9 +132,9 @@ ArecaEngine::ArecaEngine(EngineHost &host, EmojiAnnotationLoader emojiLoader)
             return isMacroBypassSpace(key, config_.macroBypassModifier.value());
           },
           [this](im::InputContext &inputContext, uint32_t backspaceCount,
-                 PreeditModeHandler::FinalizedWordEraseDone onDone) {
+                 const PreeditModeHandler::FinalizedWordEraseDone &onDone) {
             return eraseFinalizedPreeditWord(inputContext, backspaceCount,
-                                             std::move(onDone));
+                                             onDone);
           }) {
   inputMethodAnnouncement_ = std::make_unique<DynamicIslandAnnouncement>(
       InputMethodIdentity{"areca", "Bộ gõ ArecaIME", "ibus-areca"});
@@ -184,7 +184,7 @@ ArecaEngine::~ArecaEngine() {
 
 bool ArecaEngine::eraseFinalizedPreeditWord(
     im::InputContext &inputContext, uint32_t backspaceCount,
-    PreeditModeHandler::FinalizedWordEraseDone onDone) {
+    const PreeditModeHandler::FinalizedWordEraseDone &onDone) {
   const std::string program = resolveProgram(inputContext, nullptr);
   const bool preferHardware =
       inputTypeDetector_.isTerminal(program) ||

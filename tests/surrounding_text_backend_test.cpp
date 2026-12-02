@@ -147,7 +147,7 @@ void testStaleSnapshotWaitsForApp() {
 
   areca::SurroundingTextBackend backend(eventLoop, []() { return false; });
   auto update = addTimer(eventLoop, 10, [&]() {
-    events.push_back("update");
+    events.emplace_back("update");
     inputContext.surroundingText().setText("go", 2, 2);
   });
   const uint64_t startUsec = areca::im::now(CLOCK_MONOTONIC);
@@ -161,9 +161,9 @@ void testStaleSnapshotWaitsForApp() {
 
   assert((events == std::vector<std::string>{"update", "deleteSurrounding:-1:1",
                                              "commit:õ"}));
-  assert(doneUsec - startUsec >= 10 * 1000);
+  assert(doneUsec - startUsec >= 10ULL * 1000);
   // Khớp là đi tiếp, không chờ tới hết giờ.
-  assert(doneUsec - startUsec < 400 * 1000);
+  assert(doneUsec - startUsec < 400ULL * 1000);
 }
 
 // Ứng dụng không báo đúng trong thời gian chờ: chưa xoá hay commit gì, trả
@@ -188,7 +188,7 @@ void testCheckTimeoutNeedsFallback() {
   eventLoop.exec();
 
   assert(events.empty());
-  assert(doneUsec - startUsec >= 20 * 1000);
+  assert(doneUsec - startUsec >= 20ULL * 1000);
   assert(!backend.hasPending());
 }
 
@@ -239,7 +239,7 @@ void testVerifiedDeleteCommitsAfterSnapshot() {
   std::unique_ptr<areca::im::EventSourceTime> update;
   inputContext.onDelete = [&]() {
     update = addTimer(eventLoop, 10, [&]() {
-      events.push_back("update");
+      events.emplace_back("update");
       inputContext.surroundingText().setText("xin g", 5, 5);
     });
   };
@@ -301,7 +301,7 @@ void testIgnoredDeleteNeedsFallback() {
   assert((checks == std::vector<bool>{false}));
   assert((events == std::vector<std::string>{"deleteSurrounding:-1:1"}));
   assert(inputContext.committedText.empty());
-  assert(doneUsec - startUsec >= 20 * 1000);
+  assert(doneUsec - startUsec >= 20ULL * 1000);
   assert(!backend.hasPending());
 }
 

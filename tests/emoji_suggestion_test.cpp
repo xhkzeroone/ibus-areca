@@ -94,6 +94,7 @@ void testShortcodes() {
 std::vector<std::string>
 emojisOf(const std::vector<areca::EmojiMatch> &matches) {
   std::vector<std::string> emojis;
+  emojis.reserve(matches.size());
   for (const auto &match : matches) {
     emojis.push_back(match.emoji);
   }

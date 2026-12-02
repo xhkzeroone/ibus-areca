@@ -1,5 +1,6 @@
 #include "areca_engine.h"
 
+#include <algorithm>
 #include <functional>
 #include <utility>
 
@@ -140,10 +141,10 @@ void ArecaEngine::selectBackendForApp(im::InputContext &inputContext,
       effectivePresentationMode(inputContext);
 
   auto &overrides = *appProfiles_.appOverrides.mutableValue();
-  auto it = std::find_if(overrides.begin(), overrides.end(),
-                         [&appName](const AppBackendOverrideEntry &entry) {
-                           return entry.appName.value() == appName;
-                         });
+  auto it = std::ranges::find_if(
+      overrides, [&appName](const AppBackendOverrideEntry &entry) {
+        return entry.appName.value() == appName;
+      });
 
   if (it != overrides.end()) {
     it->mode.setValue(mode);

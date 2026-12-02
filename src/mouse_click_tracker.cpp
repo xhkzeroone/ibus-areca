@@ -10,16 +10,14 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-extern char **environ;
-
 namespace areca {
 namespace {
 
-constexpr uint64_t kReapRetryUsec = 20 * 1000;
-constexpr uint64_t kBackoffBaseUsec = 1000 * 1000;
-constexpr uint64_t kBackoffMaxUsec = 5 * 60 * 1000 * 1000ULL;
+constexpr uint64_t kReapRetryUsec = 20ULL * 1000;
+constexpr uint64_t kBackoffBaseUsec = 1000ULL * 1000;
+constexpr uint64_t kBackoffMaxUsec = 5ULL * 60 * 1000 * 1000;
 // Helper chạy ổn lâu hơn mốc này rồi mới chết thì không tính là lỗi liên tục.
-constexpr uint64_t kStableRunUsec = 60 * 1000 * 1000ULL;
+constexpr uint64_t kStableRunUsec = 60ULL * 1000 * 1000;
 
 bool tryReap(pid_t pid) {
   pid_t result;

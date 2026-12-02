@@ -37,7 +37,7 @@ protected:
     if (event.isRelease() || event.rawKey().sym() != areca::im::Key_BackSpace) {
       return;
     }
-    events.push_back("backspace");
+    events.emplace_back("backspace");
     const auto length = areca::im::utf8::length(text);
     if (length > 0) {
       text.erase(static_cast<size_t>(
@@ -89,7 +89,8 @@ void writeFile(const std::string &path, const std::string &contents) {
 }
 
 void runFor(uint32_t ms) {
-  const int64_t deadline = g_get_monotonic_time() + ms * 1000;
+  const int64_t deadline =
+      g_get_monotonic_time() + static_cast<int64_t>(ms) * 1000;
   while (g_get_monotonic_time() < deadline) {
     g_main_context_iteration(nullptr, FALSE);
     g_usleep(200);

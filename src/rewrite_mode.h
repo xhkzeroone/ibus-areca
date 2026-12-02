@@ -71,7 +71,7 @@ public:
                      ContextBoolProvider forwardFirstCharacterProvider,
                      ContextBoolProvider restoreSurroundingTextProvider,
                      MacroBypassMatcher macroBypassMatcher);
-  ~RewriteModeHandler();
+  ~RewriteModeHandler() override;
 
   RewriteInputState *stateFor(im::InputContext &inputContext) const;
   void activate(im::InputContext &inputContext) override;

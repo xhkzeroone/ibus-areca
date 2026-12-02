@@ -404,6 +404,7 @@ int StatusNotifierItem::addMenuNode(const MenuItem &item, int parent,
   menuNodes_[id] = std::move(node);
   std::vector<int> childIds;
   int childIndex = 0;
+  childIds.reserve(item.children.size());
   for (const auto &child : item.children) {
     childIds.push_back(addMenuNode(child, id, childIndex++));
   }
@@ -484,7 +485,7 @@ GVariant *StatusNotifierItem::menuLayout(int parentId, int depth) {
   if (menuDirty_ || menuNodes_.empty()) {
     rebuildMenu();
   }
-  if (menuNodes_.find(parentId) == menuNodes_.end()) {
+  if (!menuNodes_.contains(parentId)) {
     parentId = 0;
   }
   return g_variant_new("(u@(ia{sv}av))", menuRevision_,

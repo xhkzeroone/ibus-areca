@@ -56,8 +56,7 @@ void EmojiDictionary::load() {
           continue;
         }
         auto &emojis = keywords[foldEmojiKeyword(keyword)];
-        if (std::find(emojis.begin(), emojis.end(), entry.emoji) ==
-            emojis.end()) {
+        if (std::ranges::find(emojis, entry.emoji) == emojis.end()) {
           emojis.push_back(entry.emoji);
         }
       }
@@ -69,7 +68,7 @@ void EmojiDictionary::load() {
     }
     index->push_back(std::move(keywords));
   }
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::scoped_lock lock(mutex_);
   index_ = std::move(index);
 }
 
@@ -77,7 +76,7 @@ std::vector<EmojiMatch> EmojiDictionary::lookup(std::string_view keyword,
                                                 std::size_t limit) const {
   std::shared_ptr<const Index> index;
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::scoped_lock lock(mutex_);
     index = index_;
   }
   std::vector<EmojiMatch> result;

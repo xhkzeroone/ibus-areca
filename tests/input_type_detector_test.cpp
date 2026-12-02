@@ -18,7 +18,7 @@ struct WindowFocusTrackerTestAccess {
     tracker.focusPath_ = path;
     tracker.focusInTerminal_.store(terminal);
     {
-      std::lock_guard<std::mutex> lock(tracker.focusProgramMutex_);
+      std::scoped_lock lock(tracker.focusProgramMutex_);
       tracker.focusProgram_ = program;
     }
   }

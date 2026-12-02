@@ -123,7 +123,7 @@ Key Key::normalize() const {
   // Shift để phân biệt. Phím không ra ký tự như Tab, mũi tên vẫn giữ Shift.
   const auto unicode = keySymToUnicode(key.sym_);
   if (unicode > 0x20 && unicode != 0x7F &&
-      !(key.sym_ >= Key_KP_Space && key.sym_ <= Key_KP_Equal)) {
+      (key.sym_ < Key_KP_Space || key.sym_ > Key_KP_Equal)) {
     key.states_.unset(KeyState::Shift);
   }
   return key;
@@ -171,7 +171,7 @@ std::string Key::keySymToUTF8(KeySym sym) {
   if (!codepoint) {
     return {};
   }
-  return utf8::UCS4ToUTF8(codepoint);
+  return utf8::ucs4ToUtf8(codepoint);
 }
 
 } // namespace areca::im

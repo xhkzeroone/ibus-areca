@@ -55,6 +55,9 @@ inline bool isMacroBypassSpace(const im::Key &key,
 struct StringListAnnotation : public im::EnumAnnotation {
   void setList(std::vector<std::string> list) { list_ = std::move(list); }
 
+  // im::Option gọi annotation theo kiểu tĩnh nên che hàm của lớp cha là chủ
+  // ý, không cần virtual.
+  // NOLINTNEXTLINE(bugprone-derived-method-shadowing-base-method)
   void dumpDescription(im::RawConfig &config) const {
     im::EnumAnnotation::dumpDescription(config);
     for (size_t i = 0; i < list_.size(); ++i) {

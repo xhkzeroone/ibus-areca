@@ -118,7 +118,7 @@ inline std::size_t lengthValidated(std::string_view text) {
 }
 
 inline bool isValidChar(uint32_t codepoint) {
-  return codepoint <= 0x10FFFF && !(codepoint >= 0xD800 && codepoint <= 0xDFFF);
+  return codepoint <= 0x10FFFF && (codepoint < 0xD800 || codepoint > 0xDFFF);
 }
 
 inline constexpr uint32_t kInvalidChar = static_cast<uint32_t>(-1);
@@ -198,7 +198,7 @@ private:
   uint32_t codepoint_ = 0;
 };
 
-inline std::string UCS4ToUTF8(uint32_t codepoint) {
+inline std::string ucs4ToUtf8(uint32_t codepoint) {
   std::string out;
   if (codepoint < 0x80) {
     out.push_back(static_cast<char>(codepoint));

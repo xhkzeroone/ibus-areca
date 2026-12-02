@@ -13,7 +13,7 @@
 
 namespace {
 
-const std::string kMarker = "\xC2\xB7";
+std::string marker() { return "\xC2\xB7"; }
 
 class TestInputContext final : public areca::im::InputContext {
 public:
@@ -185,7 +185,7 @@ void testKeyDeliveryWaitsForMarker() {
   const uint64_t startUsec = areca::im::now(CLOCK_MONOTONIC);
   h.scheduler.enqueue(h.context, 'a', "a");
   // Marker đã vào ô nhưng phím xoá phải chờ.
-  assert((h.context.events == std::vector<std::string>{"commit:" + kMarker}));
+  assert((h.context.events == std::vector<std::string>{"commit:" + marker()}));
   assert(h.backend.applyTimesUsec.empty());
   assert(h.scheduler.rewritePending());
   assert(h.scheduler.shouldRejectReset());
@@ -198,7 +198,7 @@ void testKeyDeliveryWaitsForMarker() {
   assert(h.backend.applyTimesUsec.front() - startUsec >= 30000);
   runLoopFor(h.loop, 2000);
   assert((h.context.events ==
-          std::vector<std::string>{"commit:" + kMarker, "delete:2",
+          std::vector<std::string>{"commit:" + marker(), "delete:2",
                                    "commit:\xC3\xA2", "commit:b"}));
   assert((h.observed == std::vector<std::string>{"1:\xC3\xA2", "0:b"}));
 }
@@ -212,7 +212,7 @@ void testKeyDeliveryWithoutWaitStillRunsAfterPost() {
   h.scheduler.enqueue(h.context, 'a', "a");
   assert(h.backend.applyTimesUsec.empty());
   runLoopFor(h.loop, 2000);
-  assert((h.context.events == std::vector<std::string>{"commit:" + kMarker,
+  assert((h.context.events == std::vector<std::string>{"commit:" + marker(),
                                                        "delete:2",
                                                        "commit:\xC3\xA2"}));
 }
@@ -281,7 +281,7 @@ void reportSurrounding(Harness &h, const std::string &text) {
 void testKeysStartEarlyOnMarkerEcho() {
   Harness h(areca::MarkerDelivery::Keys, 500);
   const uint64_t startUsec = startMarkerWithSurrounding(h);
-  reportSurrounding(h, "a" + kMarker);
+  reportSurrounding(h, "a" + marker());
   runLoopFor(h.loop, 5000);
   assert(h.backend.applyTimesUsec.size() == 1);
   assert(h.backend.applyTimesUsec.front() - startUsec < 400000);
@@ -303,7 +303,7 @@ void testNeedsFallbackRetriesWithMarker() {
   assert(h.context.events.empty());
   assert(primary.backspaceCount == 1);
   runLoopFor(h.loop, 80000);
-  assert((h.context.events == std::vector<std::string>{"commit:" + kMarker,
+  assert((h.context.events == std::vector<std::string>{"commit:" + marker(),
                                                        "delete:2",
                                                        "commit:\xC3\xA2"}));
   assert(!h.scheduler.rewritePending());

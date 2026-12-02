@@ -308,7 +308,7 @@ struct NativeDevice::Impl {
 
   void publishEiFd(int fd) {
     {
-      std::lock_guard<std::mutex> lock(resultMutex);
+      std::scoped_lock lock(resultMutex);
       if (pendingEiFd >= 0) {
         close(pendingEiFd);
       }
@@ -320,7 +320,7 @@ struct NativeDevice::Impl {
 
   void publishError(const char *message) {
     {
-      std::lock_guard<std::mutex> lock(resultMutex);
+      std::scoped_lock lock(resultMutex);
       pendingError = message && *message ? message : "portal session failed";
     }
     notifyMain();
@@ -478,7 +478,7 @@ struct NativeDevice::Impl {
     int fd = -1;
     std::string error;
     {
-      std::lock_guard<std::mutex> lock(resultMutex);
+      std::scoped_lock lock(resultMutex);
       fd = std::exchange(pendingEiFd, -1);
       error = std::move(pendingError);
       pendingError.clear();
@@ -579,7 +579,7 @@ struct NativeDevice::Impl {
     }
     resultSource.reset();
     {
-      std::lock_guard<std::mutex> lock(resultMutex);
+      std::scoped_lock lock(resultMutex);
       if (pendingEiFd >= 0) {
         close(pendingEiFd);
         pendingEiFd = -1;

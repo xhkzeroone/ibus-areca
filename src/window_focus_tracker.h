@@ -8,8 +8,8 @@
 #include "x11_focus_arbiter.h"
 #include "x11_focus_probe.h"
 
-typedef struct DBusConnection DBusConnection;
-typedef struct DBusMessage DBusMessage;
+struct DBusConnection;
+struct DBusMessage;
 
 namespace areca {
 
@@ -33,7 +33,7 @@ public:
   bool isValid() const { return valid_.load(std::memory_order_relaxed); }
 
   bool isTerminalFocused() const {
-    std::lock_guard<std::mutex> lock(focusProgramMutex_);
+    std::scoped_lock lock(focusProgramMutex_);
     return x11Program_.empty() &&
            focusInTerminal_.load(std::memory_order_relaxed);
   }
@@ -42,7 +42,7 @@ public:
   // app trước. Khi X11 báo cửa sổ khác đang focus mà AT-SPI vẫn im thì dùng tên
   // X11.
   std::string focusProgram() const {
-    std::lock_guard<std::mutex> lock(focusProgramMutex_);
+    std::scoped_lock lock(focusProgramMutex_);
     return x11Program_.empty() ? focusProgram_ : x11Program_;
   }
 
