@@ -11,11 +11,12 @@ namespace areca {
 namespace {
 
 // Gộp nhiều lần ghi file liên tiếp của app cài đặt thành một lần nạp lại.
-constexpr uint64_t kConfigReloadDelayUsec = 200 * 1000;
+constexpr uint64_t kConfigReloadDelayUsec = 200ULL * 1000;
 
 // Chạy lệnh ngoài mà không chờ, để khỏi chặn event loop.
 void spawnDetached(std::vector<std::string> args) {
   std::vector<char *> argv;
+  argv.reserve(args.size() + 1);
   for (auto &arg : args) {
     argv.push_back(arg.data());
   }
@@ -39,7 +40,7 @@ bool iconExists(const std::string &name) {
   };
   std::vector<std::string> roots = {g_get_user_data_dir()};
   for (const gchar *const *dir = g_get_system_data_dirs(); dir && *dir; ++dir) {
-    roots.push_back(*dir);
+    roots.emplace_back(*dir);
   }
   for (const auto &root : roots) {
     for (const auto &relative : relatives) {
@@ -65,7 +66,7 @@ std::string actionLabel(const im::SimpleAction &action, bool withValue) {
 
 IbusHost &IbusHost::instance() {
   // Sống tới hết process: engine IBus có thể bị huỷ bất cứ lúc nào.
-  static IbusHost *host = new IbusHost();
+  static auto *host = new IbusHost();
   return *host;
 }
 
@@ -188,8 +189,7 @@ void IbusHost::setGlobalEngine(const std::string &name) {
 }
 
 void IbusHost::engineEnabled(IbusInputContext *context) {
-  if (std::find(enabledContexts_.begin(), enabledContexts_.end(), context) ==
-      enabledContexts_.end()) {
+  if (std::ranges::find(enabledContexts_, context) == enabledContexts_.end()) {
     enabledContexts_.push_back(context);
   }
   syncTrayIcon();
@@ -197,9 +197,7 @@ void IbusHost::engineEnabled(IbusInputContext *context) {
 
 void IbusHost::engineDisabled(IbusInputContext *context) {
   const auto before = enabledContexts_.size();
-  enabledContexts_.erase(
-      std::remove(enabledContexts_.begin(), enabledContexts_.end(), context),
-      enabledContexts_.end());
+  std::erase(enabledContexts_, context);
   if (before != enabledContexts_.size()) {
     syncTrayIcon();
   }
@@ -292,8 +290,7 @@ void IbusHost::addContext(IbusInputContext *context) {
 }
 
 void IbusHost::removeContext(IbusInputContext *context) {
-  contexts_.erase(std::remove(contexts_.begin(), contexts_.end(), context),
-                  contexts_.end());
+  std::erase(contexts_, context);
   engineDisabled(context);
   if (focusedContext_ == context) {
     focusedContext_ = nullptr;

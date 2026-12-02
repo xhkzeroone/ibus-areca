@@ -6,7 +6,7 @@
 namespace areca {
 namespace {
 
-constexpr uint64_t kInformationDurationUsec = 1500 * 1000;
+constexpr uint64_t kInformationDurationUsec = 1500ULL * 1000;
 
 // Keycode evdev cho các phím Areca có thể forward.
 guint evdevKeycode(im::KeySym sym) {
