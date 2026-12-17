@@ -116,7 +116,8 @@ bool ArecaEngine::phraseDictionaryReady() {
 }
 
 void ArecaEngine::learnPhrase(im::InputContext &inputContext) {
-  if (inputContext.capabilityFlags().test(im::CapabilityFlag::Password) ||
+  if (inputContext.capabilityFlags().testAny(
+          im::CapabilityFlag::PasswordOrSensitive) ||
       effectivePresentationMode(inputContext) != PresentationMode::Rewrite ||
       !phraseDictionaryReady()) {
     return;
@@ -179,7 +180,8 @@ void ArecaEngine::refreshPhraseSuggestions(im::InputContext &inputContext) {
   // Danh sách emoji đang mở thì để yên, vì người dùng đang chọn emoji.
   if (!config_.phraseSuggestion.value() || isBackendSelecting(inputContext) ||
       isEmojiSuggesting(inputContext) ||
-      inputContext.capabilityFlags().test(im::CapabilityFlag::Password) ||
+      inputContext.capabilityFlags().testAny(
+          im::CapabilityFlag::PasswordOrSensitive) ||
       effectivePresentationMode(inputContext) != PresentationMode::Rewrite) {
     hidePhraseSuggestions(inputContext);
     return;

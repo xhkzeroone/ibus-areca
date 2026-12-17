@@ -401,6 +401,25 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
     handlerFor(*inputContext).handleKeyEvent(event);
     return;
   }
+  // Ô ứng dụng xin giữ kín và màn hình đăng nhập, khoá máy cũng chuyển tiếp
+  // nguyên phím như ô mật khẩu. Màn hình khoá của KDE có lúc không báo ô mật
+  // khẩu, gõ ra chữ có dấu thì không mở khoá được.
+  if (inputContext->capabilityFlags().test(im::CapabilityFlag::Sensitive) ||
+      isLoginScreenProgram(resolveProgram(
+          *inputContext, inputContext->propertyFor(&rewriteStateFactory_)))) {
+    if (isBackendSelecting(*inputContext)) {
+      inputContext->inputPanel().reset();
+      inputContext->updateUserInterface(im::UserInterfaceComponent::InputPanel,
+                                        true);
+    }
+    hideEmojiSuggestions(*inputContext);
+    hidePhraseSuggestions(*inputContext);
+    if (!event.isRelease()) {
+      handlerFor(*inputContext).resetContext(*inputContext);
+    }
+    event.forward();
+    return;
+  }
   // Giống ô mật khẩu: terminal được chuyển tiếp nguyên phím, không qua Bamboo.
   if (config_.disableVietnameseInTerminal.value() &&
       inputTypeDetector_.isTerminal(resolveProgram(

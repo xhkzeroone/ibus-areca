@@ -122,6 +122,16 @@ void setContentType(IBusEngine *engine, guint purpose, guint hints) {
     flags.set(areca::im::CapabilityFlag::Password,
               purpose == IBUS_INPUT_PURPOSE_PASSWORD ||
                   purpose == IBUS_INPUT_PURPOSE_PIN);
+    // Ô không phải mật khẩu nhưng ứng dụng xin giữ kín, như mã OTP hay ô có
+    // chữ bị che. Hint chỉ có từ các bản IBus mới.
+    guint secretHints = 0;
+#if IBUS_CHECK_VERSION(1, 5, 26)
+    secretHints |= IBUS_INPUT_HINT_PRIVATE;
+#endif
+#if IBUS_CHECK_VERSION(1, 5, 34)
+    secretHints |= IBUS_INPUT_HINT_HIDDEN_TEXT;
+#endif
+    flags.set(areca::im::CapabilityFlag::Sensitive, (hints & secretHints) != 0);
     flags.set(areca::im::CapabilityFlag::Url,
               purpose == IBUS_INPUT_PURPOSE_URL);
 #if IBUS_CHECK_VERSION(1, 5, 24)

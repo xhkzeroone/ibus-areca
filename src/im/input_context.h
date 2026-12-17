@@ -24,7 +24,9 @@ enum class CapabilityFlag : uint64_t {
   SurroundingText = 1ULL << 6,
   Url = 1ULL << 9,
   Terminal = 1ULL << 10,
+  Sensitive = 1ULL << 36,
   KeyEventOrderFix = 1ULL << 37,
+  PasswordOrSensitive = Password | Sensitive,
 };
 using CapabilityFlags = Flags<CapabilityFlag>;
 

@@ -56,6 +56,8 @@ void ArecaEngine::hideEmojiSuggestions(im::InputContext &inputContext) {
 
 void ArecaEngine::refreshEmojiSuggestions(im::InputContext &inputContext) {
   if (!config_.emojiSuggestion.value() || isBackendSelecting(inputContext) ||
+      inputContext.capabilityFlags().testAny(
+          im::CapabilityFlag::PasswordOrSensitive) ||
       effectivePresentationMode(inputContext) != PresentationMode::Rewrite) {
     hideEmojiSuggestions(inputContext);
     return;
