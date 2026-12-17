@@ -1,5 +1,6 @@
 #pragma once
 
+#include <future>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -20,6 +21,7 @@
 #include "native_device.h"
 #include "native_shift_select_backend.h"
 #include "notification/input_method_announcement.h"
+#include "phrase_suggestion.h"
 #include "preedit_mode.h"
 #include "redirect_mode.h"
 #include "rewrite_mode.h"
@@ -148,6 +150,29 @@ private:
                                 im::KeyEvent &event);
   void selectEmoji(im::InputContext &inputContext, std::string emoji);
 
+  // Gợi ý phần còn lại của cụm từ sau khi gõ xong một chữ ở chế độ Rewrite.
+  // Tắt option thì không hàm nào chạy tới từ điển hay đổi panel.
+  void refreshPhraseSuggestions(im::InputContext &inputContext);
+  bool isPhraseSuggesting(im::InputContext &inputContext) const;
+  void hidePhraseSuggestions(im::InputContext &inputContext);
+  bool handlePhraseSuggestionKey(im::InputContext &inputContext,
+                                 im::KeyEvent &event);
+  // Danh sách đang hiện thì giữ Space rồi bấm 1..5 để chọn; nhả Space mà không
+  // bấm số mới gõ ra dấu cách.
+  bool handlePhraseSpaceChord(im::InputContext &inputContext,
+                              im::KeyEvent &event);
+  void releasePhraseSpace(im::InputContext &inputContext);
+  const PhraseMatch *phraseCandidate(im::InputContext &inputContext,
+                                     int index) const;
+  // `fromDoubleSpace`: chọn bằng hai lần Space, bỏ bớt dấu cách thừa.
+  void selectPhrase(im::InputContext &inputContext, PhraseMatch match,
+                    bool fromDoubleSpace = false);
+  // Từ điển đọc xong chưa; lần gọi đầu bắt đầu đọc trên thread riêng.
+  bool phraseDictionaryReady();
+  // Ghi nhớ cụm người dùng vừa gõ xong khi bật option học cụm từ.
+  void learnPhrase(im::InputContext &inputContext);
+  void saveLearnedPhrases(bool wait);
+
   void initActions();
   void updateUI(im::InputContext *ic);
   void updateInputMethodAction(im::InputContext *ic);
@@ -200,6 +225,26 @@ private:
   std::unique_ptr<im::EventSourceTime> deviceWarmupTimer_;
   EventLoopPostTask backendSelectionPost_;
   EventLoopPostTask emojiSelectionPost_;
+  EventLoopPostTask phraseSelectionPost_;
+  struct LoadedPhrases {
+    std::unique_ptr<PhraseDictionary> corpus;
+    std::unique_ptr<PhraseDictionary> learned;
+  };
+  std::unique_ptr<PhraseDictionary> phraseDictionary_;
+  std::unique_ptr<PhraseDictionary> learnedPhrases_;
+  std::future<LoadedPhrases> phraseDictionaryLoad_;
+  bool learnedPhrasesDirty_ = false;
+  // Lúc bấm Space gõ xong chữ gần nhất, 0 nếu phím sau đó không phải Space.
+  uint64_t lastPhraseSpaceUsec_ = 0;
+  // Space đang giữ khi danh sách gợi ý hiện, chưa gõ ra.
+  bool phraseSpaceHeld_ = false;
+  bool phraseSpaceChordUsed_ = false;
+  bool replayingPhraseSpace_ = false;
+  im::Key phraseSpaceKey_;
+  int phraseSpaceTime_ = 0;
+  uint64_t phraseSpacePressUsec_ = 0;
+  std::unique_ptr<im::EventSourceTime> learnedPhrasesSaveTimer_;
+  std::future<void> learnedPhrasesSave_;
   EmojiDictionary emojiDictionary_;
   InputScheduler scheduler_;
   RewriteModeHandler rewriteHandler_;

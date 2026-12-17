@@ -40,6 +40,7 @@ public:
   }
   constexpr Flags &unset(Enum value) { return set(value, false); }
   constexpr Storage toInteger() const { return value_; }
+  constexpr bool operator!() const { return value_ == 0; }
 
   constexpr Flags operator|(Flags other) const {
     return fromInteger(value_ | other.value_);

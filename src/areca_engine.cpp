@@ -64,6 +64,7 @@ ArecaEngine::ArecaEngine(EngineHost &host, EmojiAnnotationLoader emojiLoader)
                                       "native-backspace-unmarked"),
       backendSelectionPost_(host_.eventLoop()),
       emojiSelectionPost_(host_.eventLoop()),
+      phraseSelectionPost_(host_.eventLoop()),
       // Tiếng Việt trước; gõ từ khoá tiếng Anh như ":smile" vẫn ra emoji.
       emojiDictionary_(std::move(emojiLoader), {"vi", "en"},
                        [this]() { return debugEnabled(); }),
@@ -142,7 +143,13 @@ ArecaEngine::ArecaEngine(EngineHost &host, EmojiAnnotationLoader emojiLoader)
                                       uint32_t deleteCount,
                                       const std::string &text) {
     rewriteHandler_.noteCommitted(inputContext, deleteCount, text);
+    if (config_.phraseSuggestion.value() && config_.phraseLearning.value()) {
+      learnPhrase(inputContext);
+    }
     refreshEmojiSuggestions(inputContext);
+    if (config_.phraseSuggestion.value() || isPhraseSuggesting(inputContext)) {
+      refreshPhraseSuggestions(inputContext);
+    }
   });
   config_.bambooInputMethod.annotation().setList(
       BambooEngineAdapter::inputMethodNames());
@@ -176,6 +183,7 @@ void ArecaEngine::announceSwitchedIn() {
 }
 
 ArecaEngine::~ArecaEngine() {
+  saveLearnedPhrases(true);
   inputTypeDetector_.setFocusTracker(nullptr);
   if (focusTracker_) {
     focusTracker_->stop();
@@ -389,6 +397,7 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
                                         true);
     }
     hideEmojiSuggestions(*inputContext);
+    hidePhraseSuggestions(*inputContext);
     handlerFor(*inputContext).handleKeyEvent(event);
     return;
   }
@@ -402,6 +411,7 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
                                         true);
     }
     hideEmojiSuggestions(*inputContext);
+    hidePhraseSuggestions(*inputContext);
     if (!event.isRelease()) {
       handlerFor(*inputContext).resetContext(*inputContext);
     }
@@ -434,6 +444,16 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
   // Danh sách emoji chỉ giữ mũi tên, Enter, Tab và Esc; phím khác vẫn gõ tiếp.
   if (isEmojiSuggesting(*inputContext) &&
       handleEmojiSuggestionKey(*inputContext, event)) {
+    event.filterAndAccept();
+    return;
+  }
+  // Danh sách cụm từ chỉ giữ Space (giữ kèm số, hay bấm đúp) và Shift+Space.
+  // Kiểm tra option trước: tắt rồi thì không phím nào bị giữ lại, kể cả khi
+  // danh sách cũ còn hiện tới phím kế tiếp.
+  if (config_.phraseSuggestion.value() &&
+      (handlePhraseSpaceChord(*inputContext, event) ||
+       (isPhraseSuggesting(*inputContext) &&
+        handlePhraseSuggestionKey(*inputContext, event)))) {
     event.filterAndAccept();
     return;
   }
@@ -519,6 +539,17 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
       (config_.emojiSuggestion.value() || isEmojiSuggesting(*inputContext))) {
     refreshEmojiSuggestions(*inputContext);
   }
+  if (!event.isRelease()) {
+    const auto key = event.key().normalize();
+    lastPhraseSpaceUsec_ = config_.phraseSuggestion.value() && !key.states() &&
+                                   key.sym() == im::Key_space
+                               ? im::now(CLOCK_MONOTONIC)
+                               : 0;
+  }
+  if (!event.isRelease() &&
+      (config_.phraseSuggestion.value() || isPhraseSuggesting(*inputContext))) {
+    refreshPhraseSuggestions(*inputContext);
+  }
 }
 
 void ArecaEngine::deactivate(im::InputContext &deactivated) {
@@ -526,6 +557,10 @@ void ArecaEngine::deactivate(im::InputContext &deactivated) {
   backendSelectionPost_.cancel();
   emojiSelectionPost_.cancel();
   hideEmojiSuggestions(*inputContext);
+  phraseSelectionPost_.cancel();
+  // Space đang giữ khi rời ô nhập thì bỏ, không gõ vào chỗ khác.
+  phraseSpaceHeld_ = false;
+  hidePhraseSuggestions(*inputContext);
   if (isBackendSelecting(*inputContext)) {
     inputContext->inputPanel().reset();
     inputContext->updateUserInterface(im::UserInterfaceComponent::InputPanel,

@@ -54,6 +54,8 @@ public:
   // rewrite backend như phím thường. Trả về rỗng thì bỏ qua.
   void enqueueReplacement(im::InputContext &inputContext, std::string text,
                           ReplacedTextResolver replaced);
+  // Chèn `text` ở con trỏ sau các phím đang xếp hàng.
+  void enqueueInsertion(im::InputContext &inputContext, std::string text);
   void resetContext(im::InputContext &inputContext);
   // Ứng dụng báo surrounding mới: rewrite đang đợi marker vào ô thì bắt đầu
   // xoá.

@@ -96,6 +96,7 @@ public:
     cursorIndex_ = std::max(cursorIndex_, 0);
   }
   int size() const { return static_cast<int>(words_.size()); }
+  bool empty() const { return words_.empty(); }
   const CandidateWord &candidate(int index) const { return *words_.at(index); }
   int cursorIndex() const { return cursorIndex_; }
   void setGlobalCursorIndex(int index) { cursorIndex_ = index; }

@@ -124,6 +124,22 @@ void InputScheduler::enqueueReplacement(im::InputContext &inputContext,
   scheduleNext();
 }
 
+void InputScheduler::enqueueInsertion(im::InputContext &inputContext,
+                                      std::string text) {
+  QueuedKey key;
+  key.sequence = nextSequence_++;
+  key.utf8Text = std::move(text);
+  key.insertOnly = true;
+  key.inputContext = inputContext.watch();
+  if (debugProvider_()) {
+    ARECA_INFO() << "areca: queue push kind=insert seq=" << key.sequence
+                 << " text=" << key.utf8Text
+                 << " depth_before=" << queue_.size();
+  }
+  queue_.push(std::move(key));
+  scheduleNext();
+}
+
 bool InputScheduler::shouldRejectReset() const {
   if (processing_ || rewritePending()) {
     return true;
@@ -186,6 +202,8 @@ void InputScheduler::processNext() {
     const char *kind = "text";
     if (key.replacedText) {
       kind = "replace";
+    } else if (key.insertOnly) {
+      kind = "insert";
     } else if (key.isBackspace) {
       kind = "backspace";
     }
@@ -193,7 +211,14 @@ void InputScheduler::processNext() {
                  << " kind=" << kind << " depth_after=" << queue_.size();
   }
   try {
-    if (key.replacedText) {
+    if (key.insertOnly) {
+      // Chữ đang ghép đã xong ở ranh giới từ; reset để phím sau bắt đầu từ mới
+      // sau đoạn vừa chèn.
+      engine->reset();
+      BambooResult result;
+      result.commitText = key.utf8Text;
+      applyResult(*inputContext, *engine, result, key.utf8Text);
+    } else if (key.replacedText) {
       const std::string replaced = key.replacedText(*inputContext);
       const auto length = im::utf8::lengthValidated(replaced);
       if (replaced.empty() || length == im::utf8::INVALID_LENGTH) {
