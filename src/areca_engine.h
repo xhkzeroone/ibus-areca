@@ -11,6 +11,7 @@
 #include "adaptive_wait.h"
 #include "areca_config.h"
 #include "bamboo_engine_adapter.h"
+#include "ctrl_shift_chord.h"
 #include "emoji_dictionary.h"
 #include "engine_host.h"
 #include "event_loop_post.h"
@@ -67,6 +68,8 @@ public:
   void keyEvent(im::KeyEvent &event);
   std::string subMode(im::InputContext &inputContext);
   std::string overrideIcon();
+  // Ô đang gõ ở chế độ Redirect; không có ô nào thì theo chế độ chung.
+  bool redirectActive(im::InputContext *inputContext);
   bool trayIconEnabled() const { return config_.showTrayIcon.value(); }
   bool debugLoggingEnabled() const { return config_.debug.value(); }
   std::string subModeLabel(im::InputContext &inputContext);
@@ -94,6 +97,10 @@ private:
   PresentationMode effectivePresentationMode(im::InputContext &inputContext);
   static const char *presentationModeName(PresentationMode mode);
   void switchPresentationMode(im::InputContext &inputContext);
+  // Chuyển qua lại giữa chế độ gõ đang dùng và Redirect.
+  void toggleRedirectMode(im::InputContext &inputContext);
+  void setPresentationMode(im::InputContext &inputContext,
+                           PresentationMode next);
   SchedulerTiming timing(im::InputContext &inputContext);
   SchedulerTiming baseTiming() const;
   bool debugEnabled() const { return config_.debug.value(); }
@@ -247,6 +254,7 @@ private:
   // Enter vừa gõ: không hiện lại gợi ý tới phím kế tiếp, kể cả khi chữ đang gõ
   // được commit sau Enter.
   bool phraseDismissedByEnter_ = false;
+  CtrlShiftChord ctrlShiftChord_;
   bool phraseSpaceChordUsed_ = false;
   bool replayingPhraseSpace_ = false;
   im::Key phraseSpaceKey_;

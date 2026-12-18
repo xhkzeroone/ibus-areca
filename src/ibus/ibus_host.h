@@ -47,6 +47,8 @@ public:
     focusedContext_ = context;
   }
   IbusInputContext *focusedContext() const { return focusedContext_; }
+  // Icon khay cho ô này: bản gắn EN khi ở Redirect nếu có.
+  std::string modeIcon(IbusInputContext *context);
 
 private:
   IbusHost();

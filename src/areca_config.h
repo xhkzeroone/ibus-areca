@@ -233,6 +233,11 @@ ARECA_CONFIGURATION(
     im::HiddenOption<PresentationMode> presentationMode{
         this, "PresentationMode", N_("Chế độ hiển thị"),
         PresentationMode::Rewrite};
+    // Chế độ gõ trước khi Ctrl+Shift chuyển sang Redirect, để chuyển về đúng
+    // nó.
+    im::HiddenOption<PresentationMode> lastTypingMode{
+        this, "LastTypingMode", N_("Chế độ gõ trước Redirect"),
+        PresentationMode::Rewrite};
     im::HiddenOption<im::KeyList, im::ListConstrain<im::KeyConstrain>>
         switchModeKey{
             this,
@@ -265,6 +270,9 @@ ARECA_CONFIGURATION(
         N_("Tự viết hoa sau dấu kết câu (. ! ?)"), false};
     im::Option<bool> emojiSuggestion{this, "EmojiSuggestion",
                                      N_("Gợi ý emoji khi gõ :từ"), false};
+    im::Option<bool> ctrlShiftRedirect{
+        this, "CtrlShiftRedirect",
+        N_("Ctrl+Shift chuyển qua lại tiếng Việt và EN"), false};
     im::Option<bool> phraseSuggestion{this, "PhraseSuggestion",
                                       N_("Gợi ý chữ tiếp theo"), false};
     im::Option<bool> phraseLearning{this, "PhraseLearning",

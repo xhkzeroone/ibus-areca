@@ -203,6 +203,15 @@ void IbusHost::engineDisabled(IbusInputContext *context) {
   }
 }
 
+std::string IbusHost::modeIcon(IbusInputContext *context) {
+  std::string icon = engine_->overrideIcon();
+  // Icon tự chọn từ bản cũ chưa có bản EN thì giữ nguyên.
+  if (engine_->redirectActive(context) && iconExists(icon + "-en")) {
+    icon += "-en";
+  }
+  return icon;
+}
+
 void IbusHost::syncTrayIcon() {
   if (!trayItem_) {
     return;
@@ -211,6 +220,8 @@ void IbusHost::syncTrayIcon() {
   // Không phải engine đang chọn thì hiện bản xám nếu có, không thì giữ icon.
   if (!arecaActive() && iconExists(icon + "-inactive")) {
     icon += "-inactive";
+  } else if (arecaActive()) {
+    icon = modeIcon(focusedContext_);
   }
   trayItem_->setIconName(icon);
   trayItem_->notifyMenuChanged();
@@ -251,9 +262,8 @@ void IbusHost::scheduleStatusRefresh() {
     if (focusedContext_) {
       focusedContext_->refreshStatusArea();
     }
-    if (trayItem_) {
-      trayItem_->notifyMenuChanged();
-    }
+    // Đổi chế độ cũng đổi icon khay sang hoặc khỏi bản gắn EN.
+    syncTrayIcon();
     return false;
   });
 }

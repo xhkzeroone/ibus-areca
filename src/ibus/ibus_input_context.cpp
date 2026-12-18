@@ -193,8 +193,9 @@ void IbusInputContext::refreshStatusArea() {
   auto &engine = IbusHost::instance().engine();
   IBusProperty *inputMode = ibus_property_new(
       "InputMode", PROP_TYPE_NORMAL, newText(engine.subModeLabel(*this)),
-      engine.overrideIcon().c_str(), newText(engine.subModeLabel(*this)), TRUE,
-      TRUE, PROP_STATE_UNCHECKED, nullptr);
+      IbusHost::instance().modeIcon(this).c_str(),
+      newText(engine.subModeLabel(*this)), TRUE, TRUE, PROP_STATE_UNCHECKED,
+      nullptr);
   ibus_property_set_symbol(inputMode, newText("Ă"));
   ibus_prop_list_append(props, inputMode);
   for (auto *action : statusArea().actions()) {

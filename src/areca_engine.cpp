@@ -305,6 +305,13 @@ std::string ArecaEngine::overrideIcon() {
   return icon.empty() ? "ibus-areca" : icon;
 }
 
+bool ArecaEngine::redirectActive(im::InputContext *inputContext) {
+  const PresentationMode mode = inputContext
+                                    ? effectivePresentationMode(*inputContext)
+                                    : activePresentationMode_;
+  return mode == PresentationMode::Redirect;
+}
+
 std::string ArecaEngine::subModeLabel(im::InputContext &inputContext) {
   return "Ă  " + config_.bambooInputMethod.value() + " \xC2\xB7 " +
          presentationModeName(effectivePresentationMode(inputContext));
@@ -332,6 +339,31 @@ void ArecaEngine::switchPresentationMode(im::InputContext &inputContext) {
     break;
   }
 
+  setPresentationMode(inputContext, next);
+}
+
+void ArecaEngine::toggleRedirectMode(im::InputContext &inputContext) {
+  if (scheduler_.rewritePending()) {
+    if (debugEnabled()) {
+      ARECA_INFO() << "areca: redirect hotkey ignored while rewrite pending";
+    }
+    return;
+  }
+  const auto current = activePresentationMode_;
+  PresentationMode next = PresentationMode::Redirect;
+  if (current == PresentationMode::Redirect) {
+    next = config_.lastTypingMode.value();
+    if (next == PresentationMode::Redirect) {
+      next = PresentationMode::Rewrite;
+    }
+  } else {
+    config_.lastTypingMode.setValue(current);
+  }
+  setPresentationMode(inputContext, next);
+}
+
+void ArecaEngine::setPresentationMode(im::InputContext &inputContext,
+                                      PresentationMode next) {
   rewriteHandler_.resetContext(inputContext);
   preeditHandler_.resetContext(inputContext);
   config_.presentationMode.setValue(next);
@@ -459,6 +491,14 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
   // Shift-select forward Left và chờ Shift up quay lại trước khi commit.
   if (uinputShiftSelectBackend_.handleKeyEvent(event)) {
     return;
+  }
+  // Nhấn rồi nhả Ctrl và Shift, không kèm phím nào khác: chuyển qua lại
+  // Redirect. Phím bổ trợ vẫn tới ứng dụng như thường, nên Ctrl+Shift+T hay
+  // Ctrl+Shift+C không bị ảnh hưởng.
+  if (ctrlShiftChord_.feed(event.rawKey().sym(), event.rawKey().states(),
+                           event.isRelease()) &&
+      config_.ctrlShiftRedirect.value()) {
+    toggleRedirectMode(*inputContext);
   }
   if (!event.isRelease() && !replayingPhraseSpace_) {
     const auto sym = event.key().normalize().sym();
