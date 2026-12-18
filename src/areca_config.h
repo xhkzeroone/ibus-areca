@@ -269,6 +269,8 @@ ARECA_CONFIGURATION(
                                       N_("Gợi ý chữ tiếp theo"), false};
     im::Option<bool> phraseLearning{this, "PhraseLearning",
                                     N_("Học cụm từ hay gõ"), false};
+    im::Option<bool> phraseSuggestionEnglish{this, "PhraseSuggestionEnglish",
+                                             N_("Gợi ý cả tiếng Anh"), false};
     im::Option<bool> enableMacro{this, "EnableMacro", N_("Bật macro"), true};
     im::Option<bool> capitalizeMacro{this, "CapitalizeMacro",
                                      N_("Tự đổi hoa/thường cho nội dung macro"),

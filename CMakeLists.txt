@@ -129,6 +129,7 @@ add_library(areca-engine STATIC
 target_compile_options(areca-engine PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(areca-engine PRIVATE
     ARECA_PHRASE_DATA_PATH="${CMAKE_INSTALL_FULL_DATADIR}/ibus-areca/phrase-suggestions.tsv"
+    ARECA_PHRASE_EN_DATA_PATH="${CMAKE_INSTALL_FULL_DATADIR}/ibus-areca/phrase-suggestions-en.tsv"
     ARECA_SETTINGS_PATH="${CMAKE_INSTALL_FULL_BINDIR}/ibus-areca-settings")
 target_link_libraries(areca-engine PUBLIC areca-core)
 
@@ -152,7 +153,8 @@ if(BUILD_TESTING)
     target_compile_definitions(mouse_click_tracker_test PRIVATE
         ARECA_MOUSE_HELPER_PATH="$<TARGET_FILE:mouse_click_tracker_helper>")
     target_compile_definitions(phrase_suggestion_test PRIVATE
-        ARECA_SOURCE_PHRASE_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-suggestions.tsv")
+        ARECA_SOURCE_PHRASE_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-suggestions.tsv"
+        ARECA_SOURCE_PHRASE_EN_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-suggestions-en.tsv")
 endif()
 
 # Engine IBus chỉ build khi có libibus, để phần logic vẫn test được trên máy
@@ -184,7 +186,8 @@ else()
 endif()
 
 # App cài đặt GTK sửa thẳng các file conf; engine tự nạp lại khi file đổi.
-install(FILES data/phrase-suggestions.tsv data/phrase-suggestions-sources.md
+install(FILES data/phrase-suggestions.tsv data/phrase-suggestions-en.tsv
+        data/phrase-suggestions-sources.md
         DESTINATION "${CMAKE_INSTALL_DATADIR}/ibus-areca")
 install(FILES gtk-settings/areca_settings.py gtk-settings/icon_library.py
         DESTINATION "${CMAKE_INSTALL_DATADIR}/ibus-areca/gtk-settings")

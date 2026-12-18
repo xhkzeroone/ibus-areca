@@ -115,6 +115,30 @@ bool ArecaEngine::phraseDictionaryReady() {
   return true;
 }
 
+bool ArecaEngine::englishPhrasesReady() {
+  if (englishPhrases_) {
+    return true;
+  }
+  if (!englishPhrasesLoad_.valid()) {
+    englishPhrasesLoad_ = std::async(std::launch::async, [] {
+      auto english = std::make_unique<PhraseDictionary>();
+      english->loadFile(ARECA_PHRASE_EN_DATA_PATH);
+      return english;
+    });
+    return false;
+  }
+  if (englishPhrasesLoad_.wait_for(std::chrono::seconds(0)) !=
+      std::future_status::ready) {
+    return false;
+  }
+  englishPhrases_ = englishPhrasesLoad_.get();
+  if (!englishPhrases_->size()) {
+    ARECA_ERROR() << "areca: phrase suggestion cannot read "
+                  << ARECA_PHRASE_EN_DATA_PATH;
+  }
+  return true;
+}
+
 void ArecaEngine::learnPhrase(im::InputContext &inputContext) {
   if (phraseSuggestionBlocked(inputContext) ||
       effectivePresentationMode(inputContext) != PresentationMode::Rewrite ||
@@ -203,7 +227,11 @@ void ArecaEngine::refreshPhraseSuggestions(im::InputContext &inputContext) {
             ? learnedPhrases_->match(text, kMaxPhraseCandidates,
                                      kMinLearnedPhraseRepeats)
             : std::vector<PhraseMatch>(),
-        phraseDictionary_->match(text, kMaxPhraseCandidates),
+        config_.phraseSuggestionEnglish.value() && englishPhrasesReady()
+            ? choosePhraseLanguage(
+                  phraseDictionary_->match(text, kMaxPhraseCandidates),
+                  englishPhrases_->match(text, kMaxPhraseCandidates))
+            : phraseDictionary_->match(text, kMaxPhraseCandidates),
         kMaxPhraseCandidates);
   }
   if (matches.empty()) {
