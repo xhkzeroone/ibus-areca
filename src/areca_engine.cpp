@@ -460,6 +460,13 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
   if (uinputShiftSelectBackend_.handleKeyEvent(event)) {
     return;
   }
+  if (!event.isRelease() && !replayingPhraseSpace_) {
+    const auto sym = event.key().normalize().sym();
+    phraseDismissedByEnter_ = sym == im::Key_Return || sym == im::Key_KP_Enter;
+    if (phraseDismissedByEnter_) {
+      hidePhraseSuggestions(*inputContext);
+    }
+  }
   // Danh sách emoji chỉ giữ mũi tên, Enter, Tab và Esc; phím khác vẫn gõ tiếp.
   if (isEmojiSuggesting(*inputContext) &&
       handleEmojiSuggestionKey(*inputContext, event)) {
@@ -605,6 +612,9 @@ void ArecaEngine::reset(im::InputContext &resetContext) {
     if (effectivePresentationMode(*inputContext) == PresentationMode::Rewrite) {
       clearBackendVerdictForLifecycle(*inputContext, "reset");
     }
+    // Ứng dụng reset khi chuyển ô hay click chỗ khác mà không mất focus, như ô
+    // trong trình duyệt: gợi ý cho chỗ cũ không còn đúng.
+    hidePhraseSuggestions(*inputContext);
     if (debugEnabled()) {
       ARECA_INFO() << "areca: app reset requested; arm protected reset";
     }
