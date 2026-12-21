@@ -611,6 +611,7 @@ void ArecaEngine::keyEvent(im::KeyEvent &event) {
                                    key.sym() == im::Key_space
                                ? im::now(CLOCK_MONOTONIC)
                                : 0;
+    lastPhraseSpaceMatch_.reset();
   }
   if (!event.isRelease() &&
       (config_.phraseSuggestion.value() || isPhraseSuggesting(*inputContext))) {
