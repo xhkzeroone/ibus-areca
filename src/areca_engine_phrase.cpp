@@ -96,6 +96,8 @@ bool ArecaEngine::phraseDictionaryReady() {
       LoadedPhrases loaded{std::make_unique<PhraseDictionary>(),
                            std::make_unique<PhraseDictionary>()};
       loaded.corpus->loadFile(ARECA_PHRASE_DATA_PATH);
+      // Thành ngữ, tục ngữ và câu nói thường ngày mà kho báo chí hiếm có.
+      loaded.corpus->loadFile(ARECA_PHRASE_IDIOM_DATA_PATH);
       loaded.learned->loadFile(learnedPhrasePath());
       return loaded;
     });
@@ -233,6 +235,9 @@ void ArecaEngine::refreshPhraseSuggestions(im::InputContext &inputContext) {
                   englishPhrases_->match(text, kMaxPhraseCandidates))
             : phraseDictionary_->match(text, kMaxPhraseCandidates),
         kMaxPhraseCandidates);
+    // Chữ không dấu gõ liền như "anhyeuem": gợi ý tách và thêm dấu lên đầu.
+    matches = mergePhraseMatches(phraseDictionary_->splitJoined(text),
+                                 std::move(matches), kMaxPhraseCandidates);
   }
   if (matches.empty()) {
     hidePhraseSuggestions(inputContext);
