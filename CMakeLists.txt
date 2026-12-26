@@ -131,6 +131,7 @@ target_compile_definitions(areca-engine PRIVATE
     ARECA_PHRASE_DATA_PATH="${CMAKE_INSTALL_FULL_DATADIR}/ibus-areca/phrase-suggestions.tsv"
     ARECA_PHRASE_EN_DATA_PATH="${CMAKE_INSTALL_FULL_DATADIR}/ibus-areca/phrase-suggestions-en.tsv"
     ARECA_PHRASE_IDIOM_DATA_PATH="${CMAKE_INSTALL_FULL_DATADIR}/ibus-areca/phrase-idioms.tsv"
+    ARECA_TELEX_EN_DATA_PATH="${CMAKE_INSTALL_FULL_DATADIR}/ibus-areca/telex-english.tsv"
     ARECA_SETTINGS_PATH="${CMAKE_INSTALL_FULL_BINDIR}/ibus-areca-settings")
 target_link_libraries(areca-engine PUBLIC areca-core)
 
@@ -156,7 +157,8 @@ if(BUILD_TESTING)
     target_compile_definitions(phrase_suggestion_test PRIVATE
         ARECA_SOURCE_PHRASE_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-suggestions.tsv"
         ARECA_SOURCE_PHRASE_EN_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-suggestions-en.tsv"
-        ARECA_SOURCE_PHRASE_IDIOM_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-idioms.tsv")
+        ARECA_SOURCE_PHRASE_IDIOM_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/phrase-idioms.tsv"
+        ARECA_SOURCE_TELEX_EN_DATA_PATH="${CMAKE_CURRENT_SOURCE_DIR}/data/telex-english.tsv")
 endif()
 
 # Engine IBus chỉ build khi có libibus, để phần logic vẫn test được trên máy
@@ -189,9 +191,14 @@ endif()
 
 # App cài đặt GTK sửa thẳng các file conf; engine tự nạp lại khi file đổi.
 install(FILES data/phrase-suggestions.tsv data/phrase-suggestions-en.tsv
-        data/phrase-idioms.tsv
+        data/phrase-idioms.tsv data/telex-english.tsv
         data/phrase-suggestions-sources.md
         DESTINATION "${CMAKE_INSTALL_DATADIR}/ibus-areca")
+# Dựng lại data/telex-english.tsv khi đổi dữ liệu tiếng Anh hay Bamboo; không
+# build mặc định.
+add_executable(areca-build-telex-english EXCLUDE_FROM_ALL
+    scripts/build_telex_english.cpp)
+target_link_libraries(areca-build-telex-english PRIVATE areca-core)
 install(FILES gtk-settings/areca_settings.py gtk-settings/icon_library.py
         DESTINATION "${CMAKE_INSTALL_DATADIR}/ibus-areca/gtk-settings")
 install(DIRECTORY gtk-settings/assets
